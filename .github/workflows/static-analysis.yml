@@ -17,7 +17,7 @@ jobs:
       - name: Setup Node.js Environment
         uses: actions/setup-node@v4
         with:
-          node: 20
+          node-version: 20
 
       - name: Validate Syntax and JavaScript
         run: |
@@ -40,6 +40,6 @@ jobs:
               echo "✓ Found critical file: $file"
             else
               echo "✗ Missing required file: $file"
-              process.exit(1);
+              exit 1
             fi
           done
