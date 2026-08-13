@@ -1,0 +1,45 @@
+name: Static Code Analysis
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  validate-codebase:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node: 20
+
+      - name: Validate Syntax and JavaScript
+        run: |
+          node -e "
+          const fs = require('fs');
+          const code = fs.readFileSync('script.js', 'utf8');
+          try {
+            new Function(code);
+            console.log('✓ script.js syntax check passed successfully.');
+          } catch (e) {
+            console.error('✗ Syntax error detected in script.js:', e.message);
+            process.exit(1);
+          }
+          "
+
+      - name: Check Required Files Existence
+        run: |
+          for file in index.html style.css script.js README.md; do
+            if [ -f "$file" ]; then
+              echo "✓ Found critical file: $file"
+            else
+              echo "✗ Missing required file: $file"
+              process.exit(1);
+            fi
+          done
